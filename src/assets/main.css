@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /* ============================================================
    KELOMPOK 3 — DESIGN SYSTEM
    Portfolio Website — UI Lanjut
@@ -167,10 +166,7 @@ p { line-height: 1.7; }
 a {
   color: inherit;
   text-decoration: none;
-=======
-/* ==========================================================
-   Theme tokens - tactical shooter style (red / navy / cream)
-   ========================================================== */
+}
 :root {
   --red: #ff4655;
   --red-dark: #bd3944;
@@ -212,7 +208,6 @@ body {
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
->>>>>>> a89f046dcc6a311773c1729adbd16796c731bff1
 }
 
 img {
@@ -220,7 +215,6 @@ img {
   display: block;
 }
 
-<<<<<<< HEAD
 button {
   cursor: pointer;
   border: none;
@@ -271,7 +265,6 @@ button {
 .page-enter-active,
 .page-leave-active {
   transition: opacity 0.3s ease, transform 0.3s ease;
-=======
 a {
   color: inherit;
 }
@@ -477,7 +470,6 @@ ul {
 .page-enter-active,
 .page-leave-active {
   transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
->>>>>>> a89f046dcc6a311773c1729adbd16796c731bff1
 }
 .page-enter-from {
   opacity: 0;
@@ -485,7 +477,6 @@ ul {
 }
 .page-leave-to {
   opacity: 0;
-<<<<<<< HEAD
   transform: translateY(-8px);
 }
 
@@ -529,7 +520,6 @@ ul {
   }
 }
 
-=======
 }
 
 /* ---------- Grids ---------- */
@@ -556,4 +546,3 @@ ul {
     scroll-behavior: auto !important;
   }
 }
->>>>>>> a89f046dcc6a311773c1729adbd16796c731bff1
