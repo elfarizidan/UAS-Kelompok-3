@@ -14,6 +14,19 @@ const projects = useAsync(getProjects)
 
 const featured = computed(() => (projects.data.value || []).filter((p) => p.featured).slice(0, 3))
 const teamName = computed(() => team.data.value?.name || 'Kelompok 3')
+
+function getHomeDisplayName(member) {
+  if (member.nickname) return member.nickname
+  if (/\bmade\b/i.test(member.name || '')) return 'Made'
+  return member.name
+}
+
+const homeMembers = computed(() =>
+  (members.data.value || []).map((m) => ({
+    ...m,
+    name: getHomeDisplayName(m),
+  })),
+)
 </script>
 
 <template>
@@ -91,7 +104,7 @@ const teamName = computed(() => team.data.value?.name || 'Kelompok 3')
         <SectionHeading eyebrow="Roster" title="Temui Agen Kami" subtitle="Lima anggota dengan peran berbeda yang saling melengkapi." />
         <AsyncState :loading="members.loading.value" :error="members.error.value" :skeletons="5" @retry="members.reload">
           <div class="agents">
-            <AgentCard v-for="(m, i) in members.data.value" :key="m.id" :member="m" :index="i" />
+            <AgentCard v-for="(m, i) in homeMembers" :key="m.id" :member="m" :index="i" />
           </div>
         </AsyncState>
       </div>
