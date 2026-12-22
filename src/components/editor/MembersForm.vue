@@ -11,7 +11,8 @@ const selected = ref(props.team.members?.[0]?.id ?? null)
 const member = computed(() => (props.team.members || []).find((m) => m.id === selected.value))
 
 const fields = [
-  { key: 'name', label: 'Nama' },
+  { key: 'name', label: 'Nama Lengkap', hint: 'Tampil di halaman Tentang Kami.' },
+  { key: 'nickname', label: 'Nama Panggilan', hint: 'Tampil di beranda. Kosong = pakai nama lengkap.' },
   { key: 'role', label: 'Peran' },
   { key: 'agentClass', label: 'Kelas (label kecil)' },
   { key: 'avatar', label: 'Foto', hint: 'Contoh: /images/members/zidan.jpg. Kosongkan untuk inisial.' },
@@ -26,6 +27,7 @@ function addMember() {
   props.team.members.push({
     id: nextId,
     name: 'Anggota Baru',
+    nickname: '',
     role: '',
     agentClass: '',
     bio: '',

@@ -52,7 +52,9 @@ Field tiap anggota di `members`:
 | Field | Tipe | Keterangan |
 |---|---|---|
 | id | string | Unik per anggota |
-| name, role, agentClass, bio | string | Profil |
+| name | string | Nama lengkap, tampil di halaman Tentang Kami dan Kontak |
+| nickname | string | Nama panggilan, tampil di beranda. Kosong = pakai `name` |
+| role, agentClass, bio | string | Profil |
 | skills | array string | Keahlian |
 | avatar | string | Path foto, contoh `/images/members/zidan.jpg` (lihat `public/images/README.md`). Kosong = tampil inisial |
 | email, github, linkedin | string | Kontak pribadi |

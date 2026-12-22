@@ -11,11 +11,11 @@ defineProps({
   <article class="agent" :style="{ '--i': index }">
     <div class="agent__frame">
       <MemberAvatar :name="member.name" :src="member.avatar" />
-    </div>
-    <div class="agent__meta">
-      <span class="agent__class">{{ member.agentClass }}</span>
-      <h3 class="agent__name">{{ member.name }}</h3>
-      <span class="agent__role">{{ member.role }}</span>
+      <div class="agent__meta">
+        <span class="agent__class">{{ member.agentClass }}</span>
+        <h3 class="agent__name">{{ member.name }}</h3>
+        <span class="agent__role">{{ member.role }}</span>
+      </div>
     </div>
   </article>
 </template>
@@ -23,9 +23,11 @@ defineProps({
 <style scoped>
 .agent {
   position: relative;
+  align-self: start;
 }
 
 .agent__frame {
+  position: relative;
   aspect-ratio: 3 / 4.4;
   clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
   border-bottom: 6px solid var(--red);
@@ -38,13 +40,16 @@ defineProps({
   filter: saturate(1.1);
 }
 
+/* Name block sits inside the frame, on a dark fade so it stays readable over photos */
 .agent__meta {
   position: absolute;
-  left: 10%;
-  right: 10%;
-  bottom: 18px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 48px 16% 16px 10%;
   text-align: center;
   color: var(--white);
+  background: linear-gradient(180deg, transparent 0%, rgba(15, 25, 35, 0.85) 100%);
 }
 
 .agent__class {

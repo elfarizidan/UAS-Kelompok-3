@@ -1,208 +1,285 @@
 <script setup>
-import { getMembers, getTeam } from '@/services/api'
-import { useAsync } from '@/composables/useAsync'
+// Contact form. Demo only: the message is not sent anywhere.
+import { nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import SectionHeading from '@/components/SectionHeading.vue'
 import BgWord from '@/components/BgWord.vue'
-import AsyncState from '@/components/AsyncState.vue'
 
-const team = useAsync(getTeam)
-const members = useAsync(getMembers)
+const form = reactive({ name: '', email: '', message: '' })
+const errors = reactive({ name: '', email: '', message: '' })
+const sending = ref(false)
+const showThanks = ref(false)
+const closeBtn = ref(null)
 
-function handle(url) {
-  return url ? url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : ''
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function validate() {
+  errors.name = form.name.trim() ? '' : 'Nama wajib diisi.'
+  errors.email = !form.email.trim()
+    ? 'Email wajib diisi.'
+    : EMAIL_RE.test(form.email.trim())
+      ? ''
+      : 'Format email tidak valid, contoh: nama@gmail.com.'
+  errors.message = form.message.trim().length >= 10 ? '' : 'Pesan minimal 10 karakter.'
+  return !errors.name && !errors.email && !errors.message
 }
+
+async function submit() {
+  if (!validate()) return
+  sending.value = true
+  // Short fake delay so the button shows a sending state.
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  sending.value = false
+  form.name = ''
+  form.email = ''
+  form.message = ''
+  showThanks.value = true
+}
+
+function closeThanks() {
+  showThanks.value = false
+}
+
+function onKey(event) {
+  if (event.key === 'Escape') closeThanks()
+}
+
+watch(showThanks, async (open) => {
+  document.body.style.overflow = open ? 'hidden' : ''
+  if (open) {
+    document.addEventListener('keydown', onKey)
+    await nextTick()
+    closeBtn.value?.focus()
+  } else {
+    document.removeEventListener('keydown', onKey)
+  }
+})
+
+onBeforeUnmount(() => {
+  document.body.style.overflow = ''
+  document.removeEventListener('keydown', onKey)
+})
 </script>
 
 <template>
   <div>
-    <section class="section section--dark">
+    <section class="section section--dark page-head">
       <BgWord text="Kontak" />
       <div class="container">
         <SectionHeading
           eyebrow="Kontak"
-          title="Hubungi Tim"
-          subtitle="Untuk kolaborasi, pertanyaan proyek, atau sekadar menyapa."
+          title="Hubungi Kami"
+          subtitle="Punya ide proyek atau pertanyaan? Tinggalkan pesan, kami akan segera membalas."
         />
-        <AsyncState :loading="team.loading.value" :error="team.error.value" :skeletons="3" @retry="team.reload">
-          <ul v-if="team.data.value" class="channels">
-            <li>
-              <a class="channel" :href="`mailto:${team.data.value.email}`">
-                <span class="channel__type">Email</span>
-                <span class="channel__value">{{ team.data.value.email }}</span>
-              </a>
-            </li>
-            <li>
-              <a class="channel" :href="team.data.value.github" target="_blank" rel="noopener">
-                <span class="channel__type">GitHub</span>
-                <span class="channel__value">{{ handle(team.data.value.github) }}</span>
-              </a>
-            </li>
-            <li>
-              <a class="channel" :href="team.data.value.linkedin" target="_blank" rel="noopener">
-                <span class="channel__type">LinkedIn</span>
-                <span class="channel__value">{{ handle(team.data.value.linkedin) }}</span>
-              </a>
-            </li>
-          </ul>
-        </AsyncState>
       </div>
     </section>
 
     <section class="section section--light section--framed">
       <div class="container">
-        <SectionHeading eyebrow="Direktori" title="Kontak Anggota" align="left" />
-        <AsyncState :loading="members.loading.value" :error="members.error.value" :skeletons="5" @retry="members.reload">
-          <div class="table-wrap">
-            <table class="directory">
-              <thead>
-                <tr>
-                  <th scope="col">Nama</th>
-                  <th scope="col">Peran</th>
-                  <th scope="col">Email</th>
-                  <th scope="col">GitHub</th>
-                  <th scope="col">LinkedIn</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="m in members.data.value" :key="m.id">
-                  <th scope="row" class="directory__name">{{ m.name }}</th>
-                  <td data-label="Peran">{{ m.role }}</td>
-                  <td data-label="Email"><a :href="`mailto:${m.email}`">{{ m.email }}</a></td>
-                  <td data-label="GitHub"><a :href="m.github" target="_blank" rel="noopener">{{ handle(m.github) }}</a></td>
-                  <td data-label="LinkedIn"><a :href="m.linkedin" target="_blank" rel="noopener">{{ handle(m.linkedin) }}</a></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </AsyncState>
+        <form class="form" novalidate @submit.prevent="submit">
+          <label class="field">
+            <span class="field__label">Nama</span>
+            <input
+              v-model="form.name"
+              class="field__input"
+              type="text"
+              autocomplete="name"
+              placeholder="Nama lengkap"
+              :aria-invalid="!!errors.name"
+              @input="errors.name = ''"
+            />
+            <span v-if="errors.name" class="field__error">{{ errors.name }}</span>
+          </label>
+
+          <label class="field">
+            <span class="field__label">Gmail</span>
+            <input
+              v-model="form.email"
+              class="field__input"
+              type="email"
+              autocomplete="email"
+              placeholder="nama@gmail.com"
+              :aria-invalid="!!errors.email"
+              @input="errors.email = ''"
+            />
+            <span v-if="errors.email" class="field__error">{{ errors.email }}</span>
+          </label>
+
+          <label class="field">
+            <span class="field__label">Pesan</span>
+            <textarea
+              v-model="form.message"
+              class="field__input field__textarea"
+              rows="6"
+              placeholder="Ceritakan kebutuhan atau pertanyaan Anda..."
+              :aria-invalid="!!errors.message"
+              @input="errors.message = ''"
+            />
+            <span v-if="errors.message" class="field__error">{{ errors.message }}</span>
+          </label>
+
+          <button type="submit" class="btn form__submit" :disabled="sending">
+            {{ sending ? 'Mengirim...' : 'Kirim Pesan' }}
+          </button>
+        </form>
       </div>
     </section>
+
+    <Teleport to="body">
+      <Transition name="thanks">
+        <div v-if="showThanks" class="overlay" @mousedown.self="closeThanks">
+          <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="thanks-title">
+            <span class="dialog__mark" aria-hidden="true">&#10003;</span>
+            <h2 id="thanks-title" class="dialog__title">Pesan Terkirim</h2>
+            <p class="dialog__text">Terima kasih telah menghubungi kami, kami akan menghubungi anda balik segera</p>
+            <button ref="closeBtn" type="button" class="btn" @click="closeThanks">Close</button>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
 <style scoped>
-.channels {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+.page-head {
+  padding-bottom: 40px;
 }
 
-.channel {
+.form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 32px 28px;
-  height: 100%;
+  gap: 20px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 40px);
   background: var(--navy-2);
   border-top: 4px solid var(--red);
-  text-decoration: none;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
-  transition: background 0.25s var(--ease), transform 0.25s var(--ease);
+  box-shadow: 14px 14px 0 rgba(255, 70, 85, 0.35);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
 }
 
-.channel:hover {
-  background: var(--red);
-  transform: translateY(-4px);
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.channel__type {
-  font-family: var(--font-display);
-  font-size: 2rem;
-  text-transform: uppercase;
-  color: var(--white);
-}
-
-.channel__value {
-  font-family: var(--font-cond);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--cream);
-  word-break: break-all;
-}
-
-.table-wrap {
-  overflow-x: auto;
-}
-
-.directory {
-  width: 100%;
-  border-collapse: collapse;
-  background: var(--white);
-  box-shadow: 10px 10px 0 var(--navy);
-}
-
-.directory th,
-.directory td {
-  padding: 16px 18px;
-  text-align: left;
-  border-bottom: 1px solid var(--cream-2);
-  font-size: 0.95rem;
-}
-
-.directory thead th {
-  background: var(--navy);
-  color: var(--white);
+.field__label {
   font-family: var(--font-cond);
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   font-size: 0.8rem;
-}
-
-.directory__name {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.3rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+  color: var(--muted);
 }
 
-.directory a {
-  text-decoration: none;
-  border-bottom: 1px solid var(--red);
+.field__input {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--navy);
+  border: 1px solid rgba(236, 232, 225, 0.2);
+  border-radius: 0;
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  transition: border-color 0.15s var(--ease);
 }
 
-.directory a:hover {
+.field__input::placeholder {
+  color: var(--muted-light);
+}
+
+.field__input:focus {
+  outline: none;
+  border-color: var(--red);
+}
+
+.field__input[aria-invalid='true'] {
+  border-color: var(--red);
+}
+
+.field__textarea {
+  resize: vertical;
+  min-height: 140px;
+  line-height: 1.5;
+}
+
+.field__error {
+  font-size: 0.85rem;
   color: var(--red);
 }
 
-.directory tbody tr:hover {
-  background: #faf8f5;
+.form__submit {
+  align-self: flex-start;
 }
 
-@media (max-width: 860px) {
-  .channels {
-    grid-template-columns: 1fr;
-  }
+.form__submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
 
-  .directory thead {
-    display: none;
-  }
-  .directory,
-  .directory tbody,
-  .directory tr,
-  .directory th,
-  .directory td {
-    display: block;
-    width: 100%;
-  }
-  .directory tr {
-    padding: 12px 0;
-    border-bottom: 3px solid var(--red);
-  }
-  .directory th,
-  .directory td {
-    border: 0;
-    padding: 6px 18px;
-  }
-  .directory td::before {
-    content: attr(data-label);
-    display: block;
-    font-family: var(--font-cond);
-    font-weight: 700;
-    font-size: 0.75rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted-light);
-  }
+/* ---------- Thank-you window ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(8, 13, 18, 0.75);
+  backdrop-filter: blur(4px);
+}
+
+.dialog {
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 36px 32px 32px;
+  text-align: center;
+  background: var(--navy-2);
+  color: var(--cream);
+  border-top: 4px solid var(--red);
+  box-shadow: 14px 14px 0 rgba(255, 70, 85, 0.35);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+}
+
+.dialog__mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: var(--red);
+  color: var(--white);
+  font-size: 1.6rem;
+}
+
+.dialog__title {
+  font-size: 2rem;
+  color: var(--white);
+}
+
+.dialog__text {
+  max-width: 34ch;
+  line-height: 1.5;
+}
+
+.thanks-enter-active,
+.thanks-leave-active {
+  transition: opacity 0.2s var(--ease);
+}
+
+.thanks-enter-active .dialog,
+.thanks-leave-active .dialog {
+  transition: transform 0.25s var(--ease);
+}
+
+.thanks-enter-from,
+.thanks-leave-to {
+  opacity: 0;
+}
+
+.thanks-enter-from .dialog {
+  transform: translateY(16px);
 }
 </style>

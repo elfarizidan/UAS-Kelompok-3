@@ -49,6 +49,7 @@
       {
         "id": "1",
         "name": "Zidan",
+        "nickname": "Zidan",
         "role": "Front-End Developer",
         "agentClass": "DUELIST",
         "bio": "Mengubah desain menjadi antarmuka Vue yang responsif dan cepat. Suka merapikan komponen agar mudah dipakai ulang.",
@@ -66,6 +67,7 @@
       {
         "id": "2",
         "name": "Danu",
+        "nickname": "Danu",
         "role": "UI Designer",
         "agentClass": "INITIATOR",
         "bio": "Merancang sistem visual, komponen, dan prototipe interaktif di Figma.",
@@ -83,6 +85,7 @@
       {
         "id": "3",
         "name": "Fadhil",
+        "nickname": "Fadhil",
         "role": "UX Researcher",
         "agentClass": "SENTINEL",
         "bio": "Menyusun wawancara, usability testing, dan merangkum temuan menjadi kebutuhan produk.",
@@ -100,6 +103,7 @@
       {
         "id": "4",
         "name": "Made",
+        "nickname": "Made",
         "role": "Back-End Developer",
         "agentClass": "CONTROLLER",
         "bio": "Membangun API dan struktur data yang menopang fitur aplikasi.",
@@ -117,6 +121,7 @@
       {
         "id": "5",
         "name": "Zulfa",
+        "nickname": "Zulfa",
         "role": "Project Manager",
         "agentClass": "INITIATOR",
         "bio": "Mengatur sprint, timeline, dan dokumentasi agar tim tetap fokus pada target.",

@@ -5,6 +5,9 @@ import SectionHeading from '@/components/SectionHeading.vue'
 import BgWord from '@/components/BgWord.vue'
 import AsyncState from '@/components/AsyncState.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faEnvelope } from '@fortawesome/free-solid-svg-icons'
+import { faGithub, faLinkedinIn } from '@fortawesome/free-brands-svg-icons'
 
 const team = useAsync(getTeam)
 const members = useAsync(getMembers)
@@ -47,9 +50,21 @@ const members = useAsync(getMembers)
                 </div>
 
                 <ul class="member__links">
-                  <li v-if="m.email"><a :href="`mailto:${m.email}`">Email</a></li>
-                  <li v-if="m.github"><a :href="m.github" target="_blank" rel="noopener">GitHub</a></li>
-                  <li v-if="m.linkedin"><a :href="m.linkedin" target="_blank" rel="noopener">LinkedIn</a></li>
+                  <li v-if="m.email">
+                    <a :href="`mailto:${m.email}`" :aria-label="`Email ${m.name}`" :title="m.email">
+                      <FontAwesomeIcon :icon="faEnvelope" />
+                    </a>
+                  </li>
+                  <li v-if="m.github">
+                    <a :href="m.github" target="_blank" rel="noopener" :aria-label="`GitHub ${m.name}`" title="GitHub">
+                      <FontAwesomeIcon :icon="faGithub" />
+                    </a>
+                  </li>
+                  <li v-if="m.linkedin">
+                    <a :href="m.linkedin" target="_blank" rel="noopener" :aria-label="`LinkedIn ${m.name}`" title="LinkedIn">
+                      <FontAwesomeIcon :icon="faLinkedinIn" />
+                    </a>
+                  </li>
                 </ul>
               </div>
             </li>
@@ -146,24 +161,31 @@ const members = useAsync(getMembers)
   text-transform: uppercase;
 }
 
+/* Icon buttons: navy squares with a cut corner, red on hover */
 .member__links {
   display: flex;
-  gap: 20px;
+  gap: 10px;
   margin-top: 8px;
 }
 
 .member__links a {
-  font-family: var(--font-cond);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--navy);
+  color: var(--cream);
+  font-size: 1.15rem;
   text-decoration: none;
-  border-bottom: 2px solid var(--red);
-  padding-bottom: 2px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
-.member__links a:hover {
-  color: var(--red);
+.member__links a:hover,
+.member__links a:focus-visible {
+  background: var(--red);
+  color: var(--white);
+  transform: translateY(-2px);
 }
 
 @media (max-width: 760px) {
