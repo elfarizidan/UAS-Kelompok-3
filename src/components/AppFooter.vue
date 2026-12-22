@@ -34,8 +34,8 @@ const editorOpen = ref(false)
     </div>
 
     <div class="container footer__bottom">
-      <span>&copy; {{ year }} Kelompok 3. Seluruh hak cipta dilindungi.</span>
-      <span>Dibuat dengan Vue 3 + Vite</span>
+      <span>Punya kelompok 3</span>
+      <span>Dibangun dengan Vue</span>
     </div>
 
     <EditorModal v-if="editorOpen" @close="editorOpen = false" />
